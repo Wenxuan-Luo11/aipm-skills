@@ -1,27 +1,27 @@
 ---
 name: telemetry-audit
-description: 为产品埋点定义事件语义并核查触发、去重、测试隔离和真实入库证据；有数据时分析漏斗，没有数据时明确限制，不用于把本地日志包装成真实用户反馈。
+description: Define product event semantics and audit triggering, deduplication, test isolation, and evidence of actual ingestion. Analyze funnels when data is available and state limitations when it is not; do not present local logs as real user feedback.
 license: MIT
 ---
 
-# 事件契约与证据审计
+# Event contracts and evidence audits
 
-先问产品要判断什么，再选最少事件。不沿用其他项目的固定四个事件或漏斗。记录事件发生的业务事实、触发点、主体/会话/对象标识、字段白名单、重复条件和失败策略。
+First establish what product question needs answering, then select the minimum set of events. Do not inherit a predefined four-event set or funnel from another project. Record the business fact each event represents, its trigger, actor/session/object identifiers, allowed fields, conditions that could produce duplicates, and failure handling.
 
-区分页面进入、真正开始、恢复、重复尝试、完成及重新开始；这些不能全由某个通用按钮点击代替。结算/支付等完成事实应来自合法状态转换；绘制、组件重复挂载、重试不能重复记账。每种计数明确分母、顺序和时间窗口。
+Distinguish page entry, actual start, resume, retry, completion, and restart; a generic button click cannot stand in for all of them. Completion facts, such as settlement or payment, should come from valid state transitions; rendering, component remounts, and retries must not count them again. Specify the denominator, ordering, and time window for each count.
 
-先查已有分析 SDK/API，不为少量事件默认启用全量自动采集、录屏或持久身份。不上传密钥、完整调试日志或无关的敏感内容。公开写入 token 与个人管理 API key 分开；配置和权限按项目实际需求核实。
+Check existing analytics SDKs/APIs first. Do not enable full autocapture, session recording, or persistent identity by default for a small number of events. Do not upload secrets, full debug logs, or unrelated sensitive content. Keep public ingestion tokens separate from personal management API keys; verify configuration and permissions against the project's actual needs.
 
-## 验证层级
+## Verification levels
 
-1. 局部检查：正常路径事件顺序、恢复不重发、完成去重、重开身份、字段范围及发送失败不破坏产品。
-2. 运行检查：实际浏览器/客户端操作并看记录，不只相信 mock 发送器。
-3. 线上检查：配置正确项目/地区，从分析后台核对事件、字段、时间和去重；HTTP 接收也不一定等于后台已入库。
+1. Local checks: verify normal-path event order, no resending on resume, completion deduplication, identifier handling on restart, field scope, and that sending failures do not break the product.
+2. Runtime checks: perform actions in an actual browser/client and inspect the records; do not rely solely on a mock sender.
+3. Production checks: configure the correct project and region, then verify events, fields, timestamps, and deduplication in the analytics backend. An HTTP acknowledgment does not necessarily mean the event has been ingested into the backend.
 
-将开发与固定用例从入口隔离。运行中才启用 debug 不能撤回此前已经发送的数据；如无法做到完整排除，明确说明边界并为验收人员提供从进入就标记测试的方式。
+Isolate development activity and predefined test cases from the point of entry. Enabling debug mode during a run cannot retract data already sent. If complete exclusion is not possible, state the boundary and give acceptance testers a way to mark their activity as testing from entry onward.
 
-## 分析与停止条件
+## Analysis and stopping conditions
 
-没有真实数据时，只交付埋点契约、配置状态、验证结果与采集计划。少量数据标明样本数与观察范围；多次完成事件不能直接除以页面次数当人数转化。没有离开事件/心跳，不能精确声称用户何时退出；没有实验，不把相关性写成因果或改版收益。
+Without real data, deliver only the event contract, configuration status, verification results, and collection plan. For small datasets, state the sample size and observation scope; dividing repeated completion events by page views does not yield a user conversion rate. Without exit events or heartbeats, do not claim to know exactly when users left. Without an experiment, do not present correlation as causation or as benefits caused by a revision.
 
-真实反馈不足不阻塞工程过程总结；用户反馈分析能力标为待验证，不发明用户数据证明 Skill 有效。
+Insufficient real feedback does not block a retrospective on the engineering process. Mark user-feedback analysis capability as unverified; do not invent user data to demonstrate that the Skill is effective.

@@ -1,46 +1,46 @@
 ---
 name: aipm-delegate
-description: 将边界清楚的实现、探索或独立审查交给 Codex CLI，选择任务模型与权限，返回结构化结果并续接会话；需要实际委托或排查运行器时使用，不用于普通问答或自动拆分小修。
+description: Delegate well-bounded implementation, exploration, or independent review to Codex CLI, select the task model and permissions, return structured results, and resume sessions. Use for actual delegation or runner troubleshooting, not ordinary questions or automatically splitting small fixes.
 license: MIT
 metadata:
   version: "0.1.0-aipm"
 ---
 
-# Codex 按需委托
+# Delegate to Codex when needed
 
-本派生版复用 Oil 的 runner、会话续接与结果解析。v0.1 仅启用 Codex；其他上游 runner 保留来源，但实际调用会拒绝。不安装、不登录、不默默换模型。
+This derivative reuses Oil's runner, session resumption, and result parsing. Version 0.1 enables Codex only; other upstream runners are retained for provenance but rejected when invoked. Do not install software, log in, or silently switch models.
 
-## 选择最小执行
+## Choose the smallest execution setup
 
-小修当前 Agent 完成；独立薄片用一个实现者完成代码和快测；核心规则或重要变更才加独立只读审查。不同写任务用独立工作区。不要把主会话完整历史传给执行者。
+The current agent handles small fixes. Use one implementer for an independent slice of code and quick tests; add independent read-only review only for core rules or important changes. Use separate workspaces for separate writing tasks. Do not pass the main session's full history to the worker.
 
-契约包含目标、工作区、角色、复杂度、入口文件、允许改动、验收命令、交付物及停止条件。缺少真实路径/命令先查清；不把验收命令字符串当作已经运行。
+The contract includes the goal, workspace, role, complexity, entry files, allowed changes, acceptance commands, deliverables, and stopping conditions. Investigate missing real paths/commands first; an acceptance command written as a string is not evidence that it ran.
 
-## 运行
+## Run
 
-先看 [模型与权限配置](references/routing.json)。只有任务明确属于 visual/deep 时使用对应档位，常规任务走 routine。配置是候选选择，不保证该账号可用；拒绝时如实报告，不静默降级。
+Check the [model and permission configuration](references/routing.json) first. Use the visual/deep tier only when the task clearly belongs there; ordinary tasks use routine. Configuration lists candidates, not a guarantee of account availability. Report rejections honestly; do not silently fall back.
 
-从本 Skill 所在目录运行：
+Run from this Skill's directory:
 
 ```text
 python scripts/run_task.py --contract /path/to/task.json --dry-run
 python scripts/run_task.py --contract /path/to/task.json
 ```
 
-`run_task.py` 校验契约，按角色确定 read/write，并调用同目录 `delegate.py`；只执行一次，不自动重试/升级。review、critique、explore 始终只读；implement 才允许 workspace-write。调用状态放在目标工作区 `.aipm/delegate`，加入项目忽略规则，不提交原始提示或事件日志。
+`run_task.py` validates the contract, selects read/write permissions by role, and invokes `delegate.py` in the same directory. It executes once without automatic retries or escalation. The review, critique, and explore roles are always read-only; only implement permits workspace-write. Invocation state goes in the target workspace's `.aipm/delegate`; add it to project ignore rules and do not commit raw prompts or event logs.
 
-直接调用仍可用：
+Direct invocation is also available:
 
 ```text
-python scripts/delegate.py run --runner codex --workspace /path/to/project --mode read --model gpt-6.1-sol --effort low --prompt "按约定只读核查并报告证据" --json
+python scripts/delegate.py run --runner codex --workspace /path/to/project --mode read --model gpt-6.1-sol --effort low --prompt "Perform the agreed read-only checks and report evidence" --json
 ```
 
-默认 read；写模式保留 workspace-write 沙箱，不使用最高权限。新调用返回 session_id；追问同一任务时使用 `--session`，只传新发现。角色隔离不等于不同模型；审查者不能照抄实现者的结论。
+The default is read. Write mode retains the workspace-write sandbox rather than using maximum privileges. New invocations return a session_id; use `--session` for follow-up work on the same task and pass only new findings. Role isolation does not imply different models; reviewers must not simply repeat the implementer's conclusions.
 
-## 验收与边界
+## Verification and boundaries
 
-结果中的 model/model_source 是请求来源，不能冒称实际运行模型。`actual_model` 只在 CLI 事件明确提供时填写，否则 unknown。确认真实改动范围、测试退出码和产物，再宣布完成。可核验的 Git/文件快照用于只读不变性检查；沙箱不是每文件允许清单，allowed_paths 仍需调用方审计。
+The result's model/model_source fields describe the requested model and its source; do not claim they establish the model actually used. Populate `actual_model` only when CLI events explicitly provide it; otherwise use unknown. Confirm the actual change scope, test exit codes, and artifacts before declaring completion. Verifiable Git/file snapshots support read-only invariance checks. The sandbox is not a per-file allowlist; callers must still audit allowed_paths.
 
-非零退出、超时、登录失败先诊断；不盲重试，不扩大权限绕过。宿主策略和用户授权优先。CLI 未认证或环境不支持时报告限制，可回到宿主原生委托，不假装 CLI 已成功。
+Diagnose nonzero exits, timeouts, and authentication failures first. Do not retry blindly or broaden permissions to bypass failures. Host policy and user authorization take precedence. If the CLI is unauthenticated or the environment unsupported, report the limitation; host-native delegation is an alternative, not evidence that CLI execution succeeded.
 
-来源与原始适配文档见仓库 upstream/oil-dev-skills；本 Skill 的代码改动和验证见仓库 docs/changes.md、docs/validation.md。
+For provenance and original adaptation documentation, see upstream/oil-dev-skills in the repository. For this Skill's code changes and validation, see docs/changes.md and docs/validation.md in the repository.
