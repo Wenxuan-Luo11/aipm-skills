@@ -1,29 +1,29 @@
 ---
 name: aipm-bug-fix
-description: 定位原因不清的报错或异常并做最小修复；原因和改法已明确的小改动直接执行，不用于新功能开发。
+description: Diagnose errors or unexpected behavior with an unclear cause and apply the smallest fix. Make small changes directly when the cause and remedy are already known; not for developing new features.
 license: MIT
 metadata:
   version: "0.1.1"
 ---
 
-# 先复现，再修根因
+# Reproduce first, then fix the root cause
 
-先核对项目规则、相关检查和用户改动。问题与修法已明确时直接小修，不强走完整诊断；范围、接口或风险变化时再对齐。
+Check project rules, relevant checks, and user changes first. When the problem and remedy are clear, make the small fix directly rather than forcing a full diagnosis. Revisit the plan if scope, interfaces, or risk changes.
 
-## 最短闭环
+## The shortest complete cycle
 
-1. **复现**：优先加会失败的回归测试并确认失败；不适合自动化时保留可重复步骤。线上/偶发问题复现不了，就记录日志依据和未证实假设，不冒称找到根因。
-2. **定位**：诊断期间只加必要复现与临时日志，不混入产品改造。沿错误值、好坏版本或正常对照定位第一次产生错误的地方；因果链要能解释当前现象和边界。
-3. **定范围**：区分个例与相同根因的普遍问题，定点搜索确认。跨模块、高风险、接口/数据变化或超出授权时，先说明修法和影响，不顺手全库改。
-4. **最小修复**：在错误产生处修。不能用特判、吞异常、无依据重试/sleep或增大超时掩盖根因；不删除、跳过、放宽失败测试。
-5. **验证**：同一复现用例修前失败、修后通过，再做关联快测；删临时日志，说明未验证的运行环境。个例通常保留回归即可，不追加通用规则。
+1. **Reproduce:** Prefer adding a regression test that fails, and confirm the failure. When automation is unsuitable, retain repeatable steps. If a production or intermittent issue cannot be reproduced, record the supporting logs and unconfirmed hypotheses; do not claim to have found the root cause.
+2. **Locate:** During diagnosis, add only what is needed to reproduce the issue and temporary logging; do not mix in product changes. Trace the incorrect value, compare good and bad versions, or use a working control to find where the error first arises. The causal explanation must account for the observed behavior and its boundaries.
+3. **Set scope:** Distinguish an isolated case from a wider issue with the same root cause; confirm with targeted searches. For changes across modules, high-risk work, interface/data changes, or work beyond existing authorization, explain the fix and impact first rather than changing the whole repository along the way.
+4. **Apply the smallest fix:** Fix the point where the error originates. Do not mask the cause with special cases, swallowed exceptions, unjustified retries/sleeps, or longer timeouts. Do not delete, skip, or weaken failing tests.
+5. **Verify:** The same reproduction case should fail before the fix and pass afterward; then run related quick checks. Remove temporary logs and state which runtime environments remain unverified. For an isolated case, retaining a regression test is usually enough; do not add a general rule.
 
-## 何时停止
+## When to stop
 
-两轮修复仍失败、连续假设被推翻或证据互相矛盾时，暂停猜测，汇总已知事实、排除项与复现入口。有收益且获授权时再请求独立只读诊断，不默认启动固定数量/型号的子代理；仍无解就报告阻塞或提出可选简化。
+If two repair attempts fail, successive hypotheses are disproved, or evidence conflicts, stop guessing and summarize known facts, ruled-out explanations, and how to reproduce the issue. Request independent read-only diagnosis only when useful and authorized; do not automatically start a fixed number or model of subagents. If unresolved, report the blocker or propose an optional simplification.
 
-## 汇报与参考
+## Reporting and references
 
-短报根因/位置、修复、修前修后检查和限制；查过历史才报告引入提交。普遍问题列处理范围，新增自动检查或常驻规则先核对已有授权，不反复求批也不自行扩展。
+Briefly report the root cause/location, fix, before-and-after checks, and limitations. Identify the introducing commit only after checking history. For a widespread issue, state the affected scope. Check existing authorization before adding automated checks or persistent rules; do not repeatedly seek approval or expand scope on your own.
 
-只有需要二分历史、追值、对照、偶发排查或止损细节时读 [根因方法](references/root-cause-methods.md)。代码审查、跨模块规划、治理分别使用可用的 aipm-code-review、aipm-plan、aipm-govern；无需为完成小修加载所有入口。来源与许可见本目录 SOURCE-NOTICE.md。
+Read [root-cause methods](references/root-cause-methods.md) only when you need details on history bisection, value tracing, controlled comparisons, intermittent issues, or limiting losses. Use the available aipm-code-review, aipm-plan, or aipm-govern entry for code review, cross-module planning, or governance respectively; do not load every entry to complete a small fix. See SOURCE-NOTICE.md in this directory for provenance and licensing.

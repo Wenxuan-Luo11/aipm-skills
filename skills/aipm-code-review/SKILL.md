@@ -1,38 +1,38 @@
 ---
 name: aipm-code-review
-description: 审查已写出的代码改动，按风险核查正确性、真实验收、安全与兼容；不用于开发方案评审。
+description: Review implemented code changes for correctness, actual acceptance criteria, security, and compatibility in proportion to risk; not for reviewing development proposals.
 license: MIT
 metadata:
   version: "0.4.0"
 ---
 
-# 按风险审查代码
+# Review code in proportion to risk
 
-默认只读。先确认用户要审的提交/分支、工作区及项目约束，再采集真实 diff；不因发现问题自行修改业务代码或扩大任务。
+Read-only by default. Confirm the commit/branch to review, workspace, and project constraints, then obtain the actual diff. Finding an issue does not authorize changing application code or expanding the task.
 
-## 最短路径
+## The shortest path
 
-1. 用现成采集脚本确定新增、删除、重命名和改动块；对照允许范围、禁改目录及必须复用项。已提交干净也要核对实际基线。
-2. 样式、文案和普通辅助脚本轻量核对；核心逻辑、并发、权限、数据迁移、对外契约与发布升级，使用获授权的独立只读上下文深审。没有独立执行能力就说明限制。
-3. 局部读取改动及调用者，按下列维度核实；不凭文件长度、个人风格或模型自信报问题。
+1. Use existing collection scripts to identify additions, deletions, renames, and changed hunks. Check allowed scope, protected directories, and required reuse. Verify the actual baseline even when all changes are committed and the working tree is clean.
+2. Use lightweight checks for styling, copy, and ordinary helper scripts. For core logic, concurrency, permissions, data migration, external contracts, or releases/upgrades, use an authorized independent read-only context for deeper review. State the limitation if independent execution is unavailable.
+3. Read the relevant changes and their callers, checking the dimensions below. Do not report issues based on file length, personal style, or model confidence.
 
-## 五个维度
+## Five review dimensions
 
-- **交付与测试**：实际用户路径、正式产物、有效断言及测试隔离；测试绿不等于体验完整。
-- **复用与职责**：是否漏用已有组件/函数，是否混杂职责或引入不必要依赖。
-- **复杂度**：真实死代码、冗余分支和可用更简单方式替代的高维护实现。
-- **运行错误**：空值、越界、竞态、取消、吞错、阻塞与删除后的残留引用。
-- **安全与兼容**：外部输入、权限、秘密、资源路径、旧数据/接口及失败恢复。
+- **Delivery and tests:** Actual user journeys, release artifacts, meaningful assertions, and test isolation. Passing tests do not establish that the experience is complete.
+- **Reuse and responsibilities:** Missed opportunities to reuse existing components/functions, mixed responsibilities, or unnecessary dependencies.
+- **Complexity:** Actual dead code, redundant branches, and high-maintenance implementations that have a simpler viable alternative.
+- **Runtime errors:** Nulls, out-of-bounds access, races, cancellation, swallowed errors, blocking, and stale references after deletion.
+- **Security and compatibility:** External input, permissions, secrets, resource paths, existing data/interfaces, and failure recovery.
 
-每条发现注明优先级、精确 `file:line`、触发条件、影响和依据；只保留可行动问题。主协调者复核独立审查的阻塞项，再安排最小修复，不照抄自报结论。
+For each finding, give priority, precise `file:line`, trigger conditions, impact, and evidence. Keep only actionable issues. The lead coordinator verifies blockers from independent review before arranging the smallest fix; do not copy a reviewer's self-reported conclusions uncritically.
 
-## 验收与结果
+## Verification and result
 
-核查相关快测证据，必要时亲自运行一次；输入/版本一致的已核验结果不重复空跑。全量、端到端和打包门禁留到合并/发布前，不删除或放宽测试。修复后只复审问题及关联影响。
+Check the evidence from relevant quick tests and run them once yourself if necessary. Do not rerun already-verified checks with identical inputs/versions without a reason. Reserve full-suite, end-to-end, and packaging gates for merge/release; do not delete or weaken tests. After fixes, review only the findings and related effects again.
 
-输出 `PASS` 或 `NEEDS_CHANGES`，列阻塞项、重要改进和验证限制。反复且跨模块的缺陷才提议沉淀规则，优先项目内检查；不自动添加常驻叮嘱。合并/发布仍按用户授权。
+Return `PASS` or `NEEDS_CHANGES`, listing blockers, important improvements, and verification limits. Propose a reusable rule only for recurring defects across modules, preferring checks within the project; do not automatically add persistent reminders. Merging/releasing still follows user authorization.
 
-## 按需资源
+## Resources on demand
 
-- 执行 [review_helper.py](scripts/review_helper.py) 采集范围；具体命令、深审标准与独立审查提示见 [审查细则](references/review-playbook.md)，只读所需部分。
-- 规则/测试治理交 aipm-govern，原因不清的修复交 aipm-bug-fix；对应入口不可用则说明限制。来源与许可见本目录 SOURCE-NOTICE.md。
+- Run [review_helper.py](scripts/review_helper.py) to collect the change scope. For commands, deep-review criteria, and independent-review prompts, read only the relevant parts of the [review playbook](references/review-playbook.md).
+- Route rule/test governance to aipm-govern and fixes with an unclear cause to aipm-bug-fix. State the limitation if the relevant entry is unavailable. See SOURCE-NOTICE.md in this directory for provenance and licensing.

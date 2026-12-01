@@ -1,31 +1,31 @@
 ---
 name: delivery-check
-description: 在功能完成、发布或移交前，把需求逐项对应到实际用户旅程、验证证据与发布版本；适合防止测试通过却无法正常使用，不用于无关的小修强制全套审计。
+description: Before feature completion, release, or handoff, map requirements to actual user journeys, verification evidence, and the release version. Use to catch passing tests that still leave the product unusable, not to impose a full audit on unrelated small fixes.
 license: MIT
 ---
 
-# 从实现到可验证交付
+# From implementation to verifiable delivery
 
-沿用项目已确认范围。没有现状依据时先查运行入口、分支、产物与部署，不从旧计划推断已经上线。重大方向尚未确认时先评审，已授权的小实现不重复求批。
+Use the project's confirmed scope. If current-state evidence is missing, inspect run entry points, branches, artifacts, and deployment first; do not infer a live release from old plans. Review major directions that remain undecided, but do not seek approval again for small implementations already authorized.
 
-## 一条薄片的完成条件
+## Completion criteria for one slice
 
-把任务写成用户可观察的变化，列相关正常、失败和结束路径。先复用已有组件；只为能改变决定的未知做实验。小修只验证关联行为，不为了格式走满生命周期。
+Describe the task as a user-observable change and list relevant normal, failure, and completion paths. Reuse existing components first. Experiment only on unknowns that could change a decision. For small fixes, verify related behavior without forcing a full lifecycle for the sake of format.
 
-按风险运行真实检查：编码中用语法/类型检查，薄片完成跑关联测试；合并或发布前再跑必要回归与构建。没有新改动或失败时不反复重跑重测试。检查必须对应当前代码/产物版本，曾经跑过的旧结果不能替新版本背书。
+Run actual checks in proportion to risk: syntax/type checks while coding and related tests when a slice is complete; run necessary regressions and builds before merge or release. Do not repeatedly rerun expensive tests without new changes or failures. Checks must match the current code/artifact version; old results cannot validate a new version.
 
-前端交付至少沿真实用户旅程操作：进入→开始→关键行动→可见反馈→结束→继续或重开。内部状态结束不代表界面已表达完成；截图好看不代表按钮可用。暂停、失焦或低更新率影响关键交互时，补相应验证。不要因一个测试数字是绿色就宣称全部体验完成。
+For frontend delivery, perform at least the actual user journey: entry → start → key action → visible feedback → completion → continue or restart. An internal terminal state does not establish that the UI communicates completion; an attractive screenshot does not establish that buttons work. Add relevant verification when pause, focus loss, or a low update rate affects key interactions. One green test count does not establish that the whole experience is complete.
 
-## 发布与移交
+## Release and handoff
 
-区分：本地构建、部署创建、公开访问成功、完整路径通过、分析服务入库。只有有证据的层级才报告完成。固定版本和来源、检查实际发布产物；使用新浏览器或无登录请求确认用户入口，不以开发者已登录页面证明公开可用。
+Distinguish local build, deployment creation, successful public access, complete-journey verification, and ingestion by the analytics service. Report completion only at levels supported by evidence. Pin the version and provenance and inspect the actual release artifact. Confirm the user entry point with a fresh browser or an unauthenticated request; a developer's logged-in page does not establish public availability.
 
-记录产物/提交、检查命令与结果、真实访问地址、回滚入口、仍未完成的部分。已有 CI 文件不等于云端已运行，已有事件日志不等于服务已收到。平台适配遵循官方当前说明；不要为重复部署创建多个同名项目。
+Record the artifact/commit, check commands and results, actual access URL, rollback entry point, and unfinished work. CI files do not establish that cloud checks ran; event logs do not establish receipt by the service. Follow current official platform guidance for adaptations. Do not create multiple projects with the same name for repeated deployments.
 
-发布后可立即总结过程，不等待用户反馈。反馈缺失时明说尚无用户验证，不虚构漏斗、转化或乐趣结论。
+Summarize the process immediately after release if useful; do not wait for user feedback. When feedback is absent, state that user validation is still missing. Do not invent funnel, conversion, or enjoyment findings.
 
-## 对外输出
+## External reporting
 
-先给用户能体验的结果，再列证据和剩余限制。进度用当前阶段、已验收任务、下一项证据和阻塞表达；任务数量不等于时间百分比。只有同类实测依据时提供滚动耗时区间。
+Present the result the user can experience first, followed by evidence and remaining limits. Express progress through the current phase, accepted tasks, next evidence, and blockers; task counts are not percentages of elapsed or remaining time. Give rolling time ranges only when supported by comparable measured tasks.
 
-方法参考 Addy shipping-and-launch、Superpowers verification-before-completion；本流程按任务裁剪，未复用其整套运行器。
+Method references include Addy's shipping-and-launch and Superpowers' verification-before-completion. This workflow adapts their guidance to the task; it does not reuse their full runners.

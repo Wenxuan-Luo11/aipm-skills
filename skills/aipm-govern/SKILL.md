@@ -1,35 +1,35 @@
 ---
 name: aipm-govern
-description: 整理文档与项目规则、分层测试，或盘点分支和工作树；适用于治理与脚本化，不用于单个功能开发或缺陷定位。
+description: Maintain documentation and project rules, organize test layers, or inventory branches and worktrees. Use for repository governance and scripting, not individual feature development or defect diagnosis.
 license: MIT
 metadata:
   version: "0.6.0"
 ---
 
-# 按问题治理仓库
+# Address specific repository governance problems
 
-先采客观事实，再定点读文件判断。用 [audit_repo.py](scripts/audit_repo.py) 的相关 scope，不默认全仓体检；脚本采集事实，模型解释影响。已有明确整改授权就执行，只请求仍缺的决定。
+Collect objective facts first, then read targeted files to assess them. Use the relevant scope of [audit_repo.py](scripts/audit_repo.py), not a whole-repository checkup by default. Scripts collect facts; the model interprets their impact. Execute clearly authorized remediation and request only decisions still missing.
 
-## 按任务选模式
+## Choose a mode by task
 
-| 问题 | 采集范围 | 需要时读取 |
+| Problem | Collection scope | Read when needed |
 | --- | --- | --- |
-| 规则过长、重复或过期、资源死链 | docs | [文档治理](references/governance-guide.md#文档治理) |
-| 重测频繁、孤儿/无效测试、测试有副作用 | tests | [测试治理](references/governance-guide.md#测试治理) |
-| 分支未推送、合入状态或处理选择 | board | [分支看板](references/branch-board.md) |
-| 工作树卫生、隔离与清理 | worktrees | [工作树治理](references/governance-guide.md#工作树治理) |
-| 需要项目内快测、门禁和禁改约定 | docs | [开发约定](references/dev-profile.md) |
+| Overlong, duplicate, or outdated rules; broken resource links | docs | [Documentation governance](references/governance-guide.md#文档治理) |
+| Frequent retesting, orphaned/ineffective tests, or test side effects | tests | [Test governance](references/governance-guide.md#测试治理) |
+| Unpushed branches, merge status, or disposition choices | board | [Branch board](references/branch-board.md) |
+| Worktree hygiene, isolation, and cleanup | worktrees | [Worktree governance](references/governance-guide.md#工作树治理) |
+| Project-specific quick checks, gates, and protected scopes | docs | [Development conventions](references/dev-profile.md) |
 
-## 执行边界
+## Execution boundaries
 
-- `AGENTS.md` 留短路由、全局边界和常用入口；专题规则单源维护、按需引用。别把同一规则复制到各 Skill 或把项目案例变通用要求；不为统一长度机械拆分。
-- 只检查与当前问题相关的文件/脚本。能静态判定的约束用项目内检查，落地后删重复提示；临时过程记录不常驻加载。
-- 测试按快慢与影响范围选择；相关修改后快测，整批收尾或发布前新跑必要门禁。发现孤儿/疑似假测试要核实调用与断言，不能为省时间删有效测试或削弱断言。
-- 不弹窗抢焦点，不写用户真实配置或生产数据。清理工作树前确认未提交改动、提交保留位置与实际合入证据；仅标出候选，不因“祖先/远端已删”就自动删除。
-- 删除、合并或远程操作按已有授权与宿主权限；未涵盖时给出具体清单后确认，不替用户处置未合入工作。
+- Keep `AGENTS.md` to concise routing, global boundaries, and common entry points. Maintain each topic's rules in one place and reference them on demand. Do not copy the same rule into every Skill or turn a project example into a general requirement. Do not split documents mechanically to meet a uniform length.
+- Inspect only files/scripts relevant to the current problem. Use project-local checks for constraints that can be assessed statically, then remove duplicate reminders. Do not load temporary process records persistently.
+- Select tests by speed and affected scope. Run quick checks after related changes and run required gates afresh at batch completion or before release. Verify callers and assertions when investigating orphaned or apparently meaningless tests; do not delete useful tests or weaken assertions to save time.
+- Do not open windows that steal focus or write to the user's real configuration or production data. Before worktree cleanup, confirm uncommitted changes, where commits are retained, and actual evidence of merging. Identify candidates only; an ancestor relationship or a deleted remote branch does not authorize automatic deletion.
+- Follow existing authorization and host permissions for deletion, merging, and remote operations. If they do not cover the action, present a concrete list and obtain confirmation; do not dispose of unmerged work on the user's behalf.
 
-## 交付
+## Deliver
 
-报告发现、变更、证据与未处理项；只完成本次授权范围。配置 CI 不等于已通过，检查通过不等于 required checks 已启用。
+Report findings, changes, evidence, and unresolved items. Complete only the authorized scope. Configuring CI does not mean it passed; passing checks does not mean required checks are enabled.
 
-采集命令、测试控频和 CI 去重在上述参考文档；执行预算或交接问题才读 [上下文指南](../aipm-plan/references/context-handoff.md)。来源与许可见本目录 SOURCE-NOTICE.md。
+The references above cover collection commands, test frequency, and CI deduplication. Read the [context guide](../aipm-plan/references/context-handoff.md) only for execution-budget or handoff questions. See SOURCE-NOTICE.md in this directory for provenance and licensing.

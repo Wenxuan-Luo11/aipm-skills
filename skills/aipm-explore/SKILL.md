@@ -1,36 +1,36 @@
 ---
 name: aipm-explore
-description: 只读定位代码、理解调用链或盘点可复用能力，为后续改动查实路径和检查入口；不修改代码或制定方案。
+description: Locate code, trace call chains, or inventory reusable capabilities in read-only mode, establishing actual paths and check entry points for later changes; does not modify code or develop a plan.
 license: MIT
 metadata:
   version: "0.4.0"
 ---
 
-# 只读代码探索
+# Explore code in read-only mode
 
-围绕一个具体问题选择最小读取范围；找到足以支持下一决定的证据就停止。遵守项目规则和真实权限，不改文件、不安装依赖，不运行构建、测试或会弹窗/改变状态的命令。
+Choose the smallest reading scope for a concrete question and stop once the evidence supports the next decision. Follow project rules and actual permissions. Do not modify files, install dependencies, or run builds, tests, or commands that open windows or change state.
 
-## 选择范围
+## Choose the scope
 
-| 档位 | 适用任务 | 路径 |
+| Level | Suitable task | Approach |
 | --- | --- | --- |
-| quick | 已知仓库中的单个符号、配置或错误位置 | 直接 `rg`/文件检索，局部读定义与调用者 |
-| medium | 一个功能跨数个文件 | 沿入口→状态/逻辑→输出定位，并查相关组件和测试 |
-| thorough | 陌生大仓库或跨多个子系统 | 先运行现有结构采集脚本，再按实际模块边界探索 |
+| quick | One symbol, setting, or error location in a known repository | Search directly with `rg`/file search; read the relevant definition and callers |
+| medium | One feature spanning several files | Trace entry point → state/logic → output, checking related components and tests |
+| thorough | An unfamiliar large repository or multiple subsystems | Run existing structure-collection scripts first, then explore along actual module boundaries |
 
-不把已知仓库重新全扫。每次只读必要函数附近的内容；目录规模和脚本列表交给工具采集，不靠模型猜测。
+Do not rescan a known repository in full. Read only the necessary surroundings of functions. Use tools to collect directory sizes and script lists rather than guessing.
 
-## 交付证据
+## Deliver evidence
 
-确认关键调用/数据流、可复用组件或模块、相关测试与真实快测入口。项目 `AGENTS.md`/`DESIGN.md`、已定义脚本和 CI 是核对依据；若有 `oil-dev` 开发约定，使用其命令和禁改范围。
+Confirm key call/data flows, reusable components or modules, related tests, and actual quick-check entry points. Check against project `AGENTS.md`/`DESIGN.md`, defined scripts, and CI. If `oil-dev` development conventions exist, use their commands and protected scopes.
 
-简报给出准确 `file:line`、符号与职责、复用位置、检查入口及未知项；把代码事实与产品取舍分开，不把未执行的命令写成通过。
+Briefly report precise `file:line` locations, symbols and responsibilities, reuse locations, check entry points, and unknowns. Separate code facts from product choices; do not report unexecuted commands as passing.
 
-只有互不重叠的子系统且隔离/并行收益值得时，才使用获授权的只读子代理；不按档位强制启动固定数量，不继承整段历史，不声称已切换未实际指定的模型。不支持委托时串行定点读取即可。
+Use authorized read-only subagents only for nonoverlapping subsystems where isolation/parallelism is worthwhile. Do not require a fixed number at any level, inherit the entire history, or claim a model switch that was not actually specified. If delegation is unsupported, use targeted sequential reading.
 
-## 按需资源
+## Resources on demand
 
-- 陌生仓库摸底：执行 [repo_map.py](scripts/repo_map.py)；参数、偏好和命令见 [采集与偏好](references/tools-and-preferences.md)。无需先读脚本源码。
-- 确实需要并行探索：再读 [模块切片与回收格式](references/parallel-exploration.md)，只传相关目录和目标。
+- For orientation in an unfamiliar repository, run [repo_map.py](scripts/repo_map.py). See [collection and preferences](references/tools-and-preferences.md) for arguments, preferences, and commands. Reading the script source first is unnecessary.
+- Only when parallel exploration is needed, read [module boundaries and result format](references/parallel-exploration.md); pass only relevant directories and goals.
 
-完成探索后交付事实；用户未要求时不顺手改代码或铺开方案。后续计划可用 aipm-plan；文档/测试治理可用 aipm-govern，直接复用本次证据。来源与许可见本目录 SOURCE-NOTICE.md。
+Finish exploration by reporting facts; do not also modify code or develop a plan unless requested. Use aipm-plan for subsequent planning or aipm-govern for documentation/test governance, reusing this evidence directly. See SOURCE-NOTICE.md in this directory for provenance and licensing.
